@@ -64,11 +64,11 @@ export default function Home() {
           <GameGrid initialCells={cells} onUpdateCells={handleUpdateCells} />
         )}
 
-        <div className="text-sm text-gray-500 mt-1 text-center">
+        <div className="text-sm text-muted-foreground mt-1 text-center">
           <p className="flex items-center justify-center mb-1">
             forked by{" "}
             <a
-              className="text-blue-500 mr-1"
+              className="text-primary hover:underline mr-1"
               href="https://weibo.com/6571509464/Phs2X0DIy"
             >
               苍旻白轮

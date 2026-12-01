@@ -2,8 +2,9 @@
 
 import { useState, useEffect, RefObject } from "react"
 import { GameCell, GlobalConfig } from "../types"
-import { CANVAS_CONFIG, isBrowser } from "../constants"
+import { CANVAS_COLORS, CANVAS_CONFIG, isBrowser } from "../constants"
 import { gamepadIconPath } from "../utils/canvas"
+import { getCoverCrop } from "../utils/canvasHelpers"
 
 interface UseCanvasRendererProps {
   canvasRef: RefObject<HTMLCanvasElement>
@@ -35,12 +36,12 @@ export function useCanvasRenderer({
       // 清空画布
       ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-      // 绘制白色背景
-      ctx.fillStyle = "white"
+      // 绘制背景
+      ctx.fillStyle = CANVAS_COLORS.background
       ctx.fillRect(0, 0, canvas.width, canvas.height)
 
       // 绘制标题
-      ctx.fillStyle = "black"
+      ctx.fillStyle = CANVAS_COLORS.title
       ctx.font = `bold ${CANVAS_CONFIG.titleFontSize}px sans-serif`
       ctx.textAlign = "center"
       ctx.fillText(globalConfig.mainTitle, canvas.width / 2, CANVAS_CONFIG.padding + CANVAS_CONFIG.titleFontSize / 2)
@@ -63,12 +64,12 @@ export function useCanvasRenderer({
         const y = gridTop + row * cellHeight
 
         // 绘制单元格边框
-        ctx.strokeStyle = "black"
+        ctx.strokeStyle = CANVAS_COLORS.cellBorder
         ctx.lineWidth = CANVAS_CONFIG.cellBorderWidth
 
         // 如果是拖拽目标，绘制高亮边框
         if (dragOverCellId === cell.id) {
-          ctx.strokeStyle = "#3b82f6" // 蓝色高亮
+          ctx.strokeStyle = CANVAS_COLORS.cellHighlight
           ctx.lineWidth = CANVAS_CONFIG.cellBorderWidth * 2
         }
 
@@ -103,7 +104,14 @@ export function useCanvasRenderer({
         if (cell.imageObj) {
           try {
             // 绘制游戏封面
-            ctx.drawImage(cell.imageObj, coverX, coverY, coverWidth, coverHeight);
+            // 按 cover 方式居中裁剪，避免封面被拉伸变形
+            const img = cell.imageObj;
+            const crop = getCoverCrop(img.naturalWidth, img.naturalHeight, coverWidth / coverHeight);
+            ctx.drawImage(
+              img,
+              crop.sourceX, crop.sourceY, crop.sourceWidth, crop.sourceHeight,
+              coverX, coverY, coverWidth, coverHeight
+            );
           } catch (error) {
             console.error(`绘制图片失败: ${cell.name || index}`, error);
             // 绘制错误占位图
@@ -115,7 +123,7 @@ export function useCanvasRenderer({
         }
 
         // 绘制标题文字
-        ctx.fillStyle = "black"
+        ctx.fillStyle = CANVAS_COLORS.cellTitle
         ctx.font = `${CANVAS_CONFIG.cellTitleFontSize}px sans-serif`
         ctx.textAlign = "center"
         ctx.fillText(
@@ -126,7 +134,7 @@ export function useCanvasRenderer({
 
         // 如果有游戏名称，绘制游戏名称
         if (cell.name) {
-          ctx.fillStyle = "#4b5563" // 灰色文字
+          ctx.fillStyle = CANVAS_COLORS.cellName
           ctx.font = `${CANVAS_CONFIG.cellNameFontSize}px sans-serif`
 
           // 截断过长的游戏名称
@@ -251,7 +259,7 @@ export function useCanvasRenderer({
     width: number,
     height: number
   ) {
-    ctx.fillStyle = "#f3f4f6"; // 淡灰色背景
+    ctx.fillStyle = CANVAS_COLORS.placeholderBackground;
     ctx.fillRect(x, y, width, height);
 
     // 绘制游戏手柄图标
@@ -260,8 +268,8 @@ export function useCanvasRenderer({
     const iconY = y + (height - iconSize) / 2;
 
     // 绘制游戏手柄图标
-    ctx.fillStyle = "#9ca3af";
-    ctx.strokeStyle = "#9ca3af";
+    ctx.fillStyle = CANVAS_COLORS.placeholderIcon;
+    ctx.strokeStyle = CANVAS_COLORS.placeholderIcon;
     ctx.lineWidth = 3;
     gamepadIconPath(iconX, iconY, iconSize).forEach((cmd) => {
       if (cmd.cmd === "beginPath") {
