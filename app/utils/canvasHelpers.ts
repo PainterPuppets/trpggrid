@@ -53,6 +53,28 @@ export function getClickArea(
   }
 }
 
+/**
+ * 计算 object-fit: cover 的源图裁剪区域：保持比例、居中裁掉多余部分
+ */
+export function getCoverCrop(
+  imageWidth: number,
+  imageHeight: number,
+  targetRatio: number
+) {
+  const imageRatio = imageWidth / imageHeight;
+  const sourceWidth =
+    imageRatio > targetRatio ? imageHeight * targetRatio : imageWidth;
+  const sourceHeight =
+    imageRatio > targetRatio ? imageHeight : imageWidth / targetRatio;
+
+  return {
+    sourceX: (imageWidth - sourceWidth) / 2,
+    sourceY: (imageHeight - sourceHeight) / 2,
+    sourceWidth,
+    sourceHeight,
+  };
+}
+
 // 裁剪图片为3:4的长宽比
 export function cropImageToAspectRatio(imageUrl: string): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -66,26 +88,11 @@ export function cropImageToAspectRatio(imageUrl: string): Promise<string> {
         return;
       }
 
-      // 目标宽高比 3:4
-      const targetRatio = 3 / 4;
-
-      let sourceWidth = img.width;
-      let sourceHeight = img.height;
-      let sourceX = 0;
-      let sourceY = 0;
-
-      // 计算裁剪区域，保持3:4的长宽比
-      const currentRatio = sourceWidth / sourceHeight;
-
-      if (currentRatio > targetRatio) {
-        // 图片过宽，裁剪两边
-        sourceWidth = sourceHeight * targetRatio;
-        sourceX = (img.width - sourceWidth) / 2;
-      } else if (currentRatio < targetRatio) {
-        // 图片过高，裁剪上下
-        sourceHeight = sourceWidth / targetRatio;
-        sourceY = (img.height - sourceHeight) / 2;
-      }
+      const { sourceX, sourceY, sourceWidth, sourceHeight } = getCoverCrop(
+        img.width,
+        img.height,
+        3 / 4
+      );
 
       // 设置Canvas大小和绘制裁剪后的图片
       canvas.width = sourceWidth;

@@ -4,6 +4,7 @@ import { useState, useEffect, RefObject } from "react"
 import { GameCell, GlobalConfig } from "../types"
 import { CANVAS_COLORS, CANVAS_CONFIG, isBrowser } from "../constants"
 import { gamepadIconPath } from "../utils/canvas"
+import { getCoverCrop } from "../utils/canvasHelpers"
 
 interface UseCanvasRendererProps {
   canvasRef: RefObject<HTMLCanvasElement>
@@ -103,7 +104,14 @@ export function useCanvasRenderer({
         if (cell.imageObj) {
           try {
             // 绘制游戏封面
-            ctx.drawImage(cell.imageObj, coverX, coverY, coverWidth, coverHeight);
+            // 按 cover 方式居中裁剪，避免封面被拉伸变形
+            const img = cell.imageObj;
+            const crop = getCoverCrop(img.naturalWidth, img.naturalHeight, coverWidth / coverHeight);
+            ctx.drawImage(
+              img,
+              crop.sourceX, crop.sourceY, crop.sourceWidth, crop.sourceHeight,
+              coverX, coverY, coverWidth, coverHeight
+            );
           } catch (error) {
             console.error(`绘制图片失败: ${cell.name || index}`, error);
             // 绘制错误占位图
