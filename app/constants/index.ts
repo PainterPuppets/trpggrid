@@ -28,6 +28,20 @@ export const CANVAS_CONFIG: CanvasConfig = {
 };
 
 /**
+ * Canvas 配色（Dicecho dark，与 globals.css 中的变量对应，导出图片也使用这组颜色）
+ */
+export const CANVAS_COLORS = {
+  background: "#313b4a",
+  title: "#cfd1d4",
+  cellBorder: "#4f5265",
+  cellHighlight: "#9396f7",
+  cellTitle: "#cfd1d4",
+  cellName: "#8e92a0",
+  placeholderBackground: "#273140",
+  placeholderIcon: "#4f5265",
+};
+
+/**
  * IndexedDB 配置
  */
 export const DB_CONFIG: DBConfig = {

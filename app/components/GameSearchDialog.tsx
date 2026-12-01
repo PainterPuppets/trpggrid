@@ -356,21 +356,21 @@ export function GameSearchDialog({
     switch (searchStatus.state) {
       case "idle":
         return (
-          <div className="flex flex-col items-center justify-center py-10 text-gray-500">
+          <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
             <Search className="h-12 w-12 mb-2 opacity-30" />
             <p>{searchStatus.message || "输入模组名称开始搜索"}</p>
           </div>
         );
       case "searching":
         return (
-          <div className="flex flex-col items-center justify-center py-10 text-gray-500">
+          <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
             <Loader2 className="h-8 w-8 mb-2 animate-spin" />
             <p>{searchStatus.message}</p>
           </div>
         );
       case "error":
         return (
-          <div className="flex flex-col items-center justify-center py-10 text-red-500">
+          <div className="flex flex-col items-center justify-center py-10 text-destructive">
             <AlertCircle className="h-8 w-8 mb-2" />
             <p>{searchStatus.message}</p>
             <Button
@@ -386,7 +386,7 @@ export function GameSearchDialog({
         );
       case "no-results":
         return (
-          <div className="flex flex-col items-center justify-center py-10 text-gray-500">
+          <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
             <Gamepad2 className="h-8 w-8 mb-2 opacity-50" />
             <p>{searchStatus.message}</p>
             <p className="text-sm mt-2">请尝试不同的关键词</p>
@@ -419,7 +419,7 @@ export function GameSearchDialog({
 
         <div className="mb-4">
           <div className="flex items-center mb-2">
-            <span className="text-sm text-gray-500 mr-2">搜索源：</span>
+            <span className="text-sm text-muted-foreground mr-2">搜索源：</span>
             <Tabs
               defaultValue="steamgriddb"
               value={searchSource}
@@ -449,7 +449,7 @@ export function GameSearchDialog({
               />
               {searchTerm && (
                 <button
-                  className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   onClick={handleClearSearch}
                   aria-label="清除搜索"
                 >
@@ -483,10 +483,10 @@ export function GameSearchDialog({
                 <div
                   key={game.id || game.name}
                   onClick={() => onSelectGame(game)}
-                  className="cursor-pointer border rounded p-1 sm:p-2 hover:bg-gray-50 transition-colors"
+                  className="cursor-pointer border rounded p-1 sm:p-2 hover:bg-accent hover:border-primary transition-colors"
                   title={`选择 "${game.name}"`}
                 >
-                  <div className="relative w-full h-0 pb-[133.33%] rounded overflow-hidden bg-gray-100">
+                  <div className="relative w-full h-0 pb-[133.33%] rounded overflow-hidden bg-muted">
                     {game.image ? (
                       <NextImage
                         src={game.image}
@@ -498,7 +498,7 @@ export function GameSearchDialog({
                       />
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <Gamepad2 className="w-8 h-8 text-gray-400" />
+                        <Gamepad2 className="w-8 h-8 text-muted-foreground" />
                       </div>
                     )}
                   </div>
@@ -514,7 +514,7 @@ export function GameSearchDialog({
         </div>
 
         <DialogFooter className="flex flex-col sm:flex-row justify-between sm:justify-between border-t pt-2 mt-2">
-          <div className="text-xs text-gray-500 mb-2 sm:mb-0">
+          <div className="text-xs text-muted-foreground mb-2 sm:mb-0">
             {totalResults > 0 && `找到 ${totalResults} 个结果`}
           </div>
           <Button
